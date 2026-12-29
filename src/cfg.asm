@@ -31,6 +31,32 @@ wndh			dd 1080,	offset cfg_res_height,	0
 fps_unlock		dd 1,		offset cfg_fps_unlock,	UnlockFPS
 cam_unlock		dd 1,		offset cfg_cam_unlock,	UnlockCamera
 
+; --- Boolean toggles. These are NOT in the sscanf table above because that table
+; --- only parses integers ("%d"/"%f"). The toggles accept true/false (Megaresolution
+; --- style) as well as 1/0, so they are parsed by ParseBoolToggles below. Defaults
+; --- preserve the current behavior.
+ka_unfocused		dd 1		; KeepAliveUnfocused
+occ_skip			dd 1		; OcclusionSkip
+occ_report			dd 0		; OcclusionSkipReportOccluded
+mute_unfocused		dd 1		; MuteOnUnfocused
+block_input		dd 0		; BlockInputUnfocused
+
+bool_str	db 64 dup(0)
+
+cfg_bka	db "KeepAliveUnfocused: %63s",0
+cfg_bos	db "OcclusionSkip: %63s",0
+cfg_bor	db "OcclusionSkipReportOccluded: %63s",0
+cfg_bmu	db "MuteOnUnfocused: %63s",0
+cfg_bbi	db "BlockInputUnfocused: %63s",0
+
+; Boolean table: [format offset][storage offset]
+bool_tab:
+	dd offset cfg_bka, offset ka_unfocused
+	dd offset cfg_bos, offset occ_skip
+	dd offset cfg_bor, offset occ_report
+	dd offset cfg_bmu, offset mute_unfocused
+	dd offset cfg_bbi, offset block_input
+
 uiw				dd ?
 uih				dd ?
 uw_ui_margin	dd ?
@@ -41,6 +67,54 @@ buf				dd ?
 open_fail		db "Couldn't read "
 cfgname			db "nep.ini",0
 filemode		db "rb",0
+
+; ParseBoolToggles: test the current config line (buf) against the five boolean
+; toggles in bool_tab. Accepts true/false (Megaresolution style) and 1/0; anything
+; else is treated as false. Returns eax=1 if a toggle matched and its value was
+; stored, eax=0 if the line is not a boolean toggle. Preserves esi/edi/ebx.
+; Uses the CRT sscanf, same as the integer config table above.
+ParseBoolToggles proc
+	push esi
+	push edi
+	push ebx
+	mov esi, offset bool_tab
+	mov ebx, 5
+pbt_loop:
+	push offset bool_str	; 3rd arg: value string buffer
+	push dword ptr [esi]	; 2nd arg: "Name: %63s" format
+	push buf			; 1st arg: the config line
+	call sscanf
+	add esp, 12
+	test eax, eax
+	jnz pbt_matched
+	add esi, 8
+	dec ebx
+	jnz pbt_loop
+	xor eax, eax			; not a boolean toggle
+	jmp pbt_done
+pbt_matched:
+	movzx eax, byte ptr [bool_str]
+	cmp al, 74h			; 't'
+	je pbt_set_true
+	cmp al, 54h			; 'T'
+	je pbt_set_true
+	cmp al, 31h			; '1'
+	je pbt_set_true
+pbt_set_false:
+	mov edi, dword ptr [esi+4]	; storage address
+	mov dword ptr [edi], 0
+	mov eax, 1
+	jmp pbt_done
+pbt_set_true:
+	mov edi, dword ptr [esi+4]
+	mov dword ptr [edi], 1
+	mov eax, 1
+pbt_done:
+	pop ebx
+	pop edi
+	pop esi
+	ret
+ParseBoolToggles endp
 
 LoadConfig proc
 	push eax
@@ -70,6 +144,9 @@ config_line_read_loop:
 	add esp, 12
 	test eax, eax
 	jz config_read_done
+	call ParseBoolToggles
+	test eax, eax
+	jnz config_line_read_loop
 	mov edi, offset renderres
 	
 config_check_setting_loop:
@@ -96,6 +173,10 @@ config_check_callback:
 	jmp config_line_read_loop
 	
 config_read_done:
+	push cfg
+	call fclose
+	add esp, 4
+	
 	; uiscalew & uiscaleh are used by UI scaling code in d3dctx.asm
 	cvtsi2ss xmm7, wndw
 	mulss xmm7, renderres

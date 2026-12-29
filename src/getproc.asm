@@ -12,6 +12,7 @@ free_name		db "free",0
 sscanf_name		db "sscanf",0
 fgets_name		db "fgets",0
 fopen_name		db "fopen",0
+fclose_name		db "fclose",0
 msgbox_name		db "MessageBoxA",0
 d8crt_name		db "DirectInput8Create",0
 
@@ -22,6 +23,7 @@ free			dd offset free_name
 sscanf			dd offset sscanf_name
 fgets			dd offset fgets_name
 fopen			dd offset fopen_name
+fclose			dd offset fclose_name
 msgbox			dd offset msgbox_name
 d8crt			dd ?
 
@@ -31,7 +33,7 @@ GetProcs proc
 	push kernel32
 	call GetProcsFromModule
 	
-	push offset fopen
+	push offset fclose
 	push offset malloc
 	push crt
 	call GetProcsFromModule

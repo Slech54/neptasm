@@ -13,6 +13,7 @@ UnlockFPS proto
 UnlockCamera proto
 AdjustAnimSpeed proto
 InitWndControl proto
+InitKeepAlive proto
 
 externdef base:dword
 externdef procheap:dword
@@ -41,6 +42,7 @@ externdef free:dword
 externdef sscanf:dword
 externdef fgets:dword
 externdef fopen:dword
+externdef fclose:dword
 externdef msgbox:dword
 externdef d8crt:dword
 
@@ -62,6 +64,13 @@ externdef cam_unlock:dword
 externdef uiw:dword
 externdef uih:dword
 externdef uw_ui_margin:dword
+; Boolean toggles parsed by cfg.asm (KeepAliveUnfocused, OcclusionSkip,
+; OcclusionSkipReportOccluded, MuteOnUnfocused, BlockInputUnfocused)
+externdef ka_unfocused:dword
+externdef occ_skip:dword
+externdef occ_report:dword
+externdef mute_unfocused:dword
+externdef block_input:dword
 
 externdef nepu:byte
 externdef peb_fail:byte

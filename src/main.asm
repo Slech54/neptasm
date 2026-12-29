@@ -39,6 +39,7 @@ NepMain proc inst:dword, reason:dword, unused:dword
 	call D3D11Hook
 	call LoadConfig
 	call InitWndControl
+	call InitKeepAlive
 	
 	pop edi
 	pop esi
