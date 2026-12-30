@@ -1,5 +1,22 @@
-# Neptasm Mod
-Graphical improvements mod for Megadimension Neptunia VII.
+# Neptasm Fork Mod
+Graphical improvements for Megadimension Neptunia VII.
+
+## Why does this fork exist:
+Neptunia VII really dislikes being unfocused, leave it that way for a few minutes and it will crash, erasing your progress in the process.
+I have been experimenting with open LLM models lately and wondered if they could fix this issue in the game.
+It did, so I built these changes on top of Neptasm, since I really like the features it provides.
+To be 100% transparent: all the features added to this project are vibecoded. I just tested the end result to confirm it is stable.
+
+This is really just a personal endeavor, but I felt it could benefit other people.
+
+## Added Features:
+- Keep the game running while unfocused or minimized
+- Mute while unfocused
+- Block inputs while unfocused
+  
+KeepAlive and Mute are on by default; Block inputs is off by default. You can toggle all of them in the nep.ini configuration file.
+
+##
 
 ## Features:
 - FPS Unlock
