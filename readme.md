@@ -13,10 +13,8 @@ This is really just a personal endeavor, but I felt it could benefit other peopl
 - Keep the game running while unfocused or minimized
 - Mute while unfocused
 - Block inputs while unfocused
-  
-KeepAlive and Mute are on by default; Block inputs is off by default. You can toggle all of them in the nep.ini configuration file.
 
-##
+KeepAlive is on by default; Mute and Block inputs are off by default. You can toggle all of them in the nep.ini configuration file.
 
 ## Features:
 - FPS Unlock
