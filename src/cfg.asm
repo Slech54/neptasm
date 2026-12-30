@@ -38,7 +38,7 @@ cam_unlock		dd 1,		offset cfg_cam_unlock,	UnlockCamera
 ka_unfocused		dd 1		; KeepAliveUnfocused
 occ_skip			dd 1		; OcclusionSkip
 occ_report			dd 0		; OcclusionSkipReportOccluded
-mute_unfocused		dd 1		; MuteOnUnfocused
+mute_unfocused		dd 0		; MuteOnUnfocused
 block_input		dd 0		; BlockInputUnfocused
 
 bool_str	db 64 dup(0)
